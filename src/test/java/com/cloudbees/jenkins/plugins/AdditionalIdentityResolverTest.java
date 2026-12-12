@@ -115,6 +115,30 @@ class AdditionalIdentityResolverTest {
     }
 
     @Test
+    @DisplayName("Should ignore the identity realm when no realm is passed")
+    void testRealmIgnoredWithoutContextRealm() {
+        try (MockedStatic<User> userMock = Mockito.mockStatic(User.class)) {
+            // Given
+            var userId = "user123";
+            var identityId = "github-user";
+
+            var user = mock(User.class);
+            var identity = new AdditionalIdentity(identityId, "github.com");
+            var identities = new AdditionalIdentities(Collections.singletonList(identity));
+
+            when(user.getProperty(AdditionalIdentities.class)).thenReturn(identities);
+            when(user.getId()).thenReturn(userId);
+            userMock.when(User::getAll).thenReturn(Collections.singletonList(user));
+
+            // When: an empty context, as the Git plugin passes for changelog authors
+            var result = resolver.resolveCanonicalId(identityId, Collections.emptyMap());
+
+            // Then
+            assertEquals(userId, result);
+        }
+    }
+
+    @Test
     @DisplayName("Should match when realms match")
     void testMatchingRealm() {
         try (MockedStatic<User> userMock = Mockito.mockStatic(User.class)) {
