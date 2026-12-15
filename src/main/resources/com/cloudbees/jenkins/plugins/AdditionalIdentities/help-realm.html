@@ -22,6 +22,15 @@
   ~  THE SOFTWARE.
   -->
 <p>
-    Optional realm this identity applies to. Keep empty for global identity. For SCM identity,
-    the repository domain name is used, assuming the SCM plugin handles realm.
+    Optional. Limits this identity to user lookups that come from a matching source, typically an SCM host.
+    Leave it empty to match every lookup.
+</p>
+<p>
+    The realm is only checked when the plugin that looks up the user passes one. The identity then matches
+    only if the passed realm contains this value, so <code>github.com</code> matches any realm that includes it.
+    When no realm is passed, this value is ignored and the identity matches.
+</p>
+<p>
+    The Git, Mercurial and Subversion plugins look up changelog authors without a realm, so for their
+    changelogs this value has no effect.
 </p>
