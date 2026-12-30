@@ -56,20 +56,22 @@ committer id in svn "<nicolas.deloof@gmail.com>" with the jenkins user
 
 ## Realms
 
-As for HTTP authentication, a realm can be set to restrict an identity
-to a set of network resources (i.e. domain names in most cases). The
-*realm* attribute can be used to restrict the sources user ID matching
-will apply. In most cases, this is a substring of the SCM repository
-URL. If not set, additional identity applies to all user lookups,
-whatever the id source is.
+A realm limits an identity to user lookups that come from a matching
+source, typically an SCM host. If it is left empty, the identity applies
+to every lookup.
 
-This feature requires SCM plugins to be updated so that they compute
-host information form changelog and pass it to extension as
-[REALM](http://javadoc.jenkins-ci.org/hudson/model/User.CanonicalIdResolver.html#REALM) context
-attribute. Those plugins have been updated to support this advanced
-feature :
+The realm is only checked when the plugin that looks up the user passes
+one, as the
+[REALM](https://javadoc.jenkins.io/hudson/model/User.CanonicalIdResolver.html#REALM)
+context attribute. The identity then matches only if the passed realm
+contains the configured value, so `github.com` matches any realm that
+includes it. When no realm is passed, the configured realm is ignored and
+the identity matches.
 
-- TO BE COMPLETED
+The Git plugin looks up changelog authors with an empty context
+([GitChangeSet](https://github.com/jenkinsci/git-plugin/blob/e7667cf9cc5817f9ec51ef8d26f6b99e55736525/src/main/java/hudson/plugins/git/GitChangeSet.java#L417-L419)),
+and the Mercurial and Subversion plugins use `User.get(String)`, which
+passes no realm either. For their changelogs the realm has no effect.
 
 ## Tips
 
